@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101311">
+    <title>Mathesis Hub — Your journey. Your knowledge. Your progress.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script>window.MATHESIS_CONFIG = {{ {"supabaseUrl": supabase_url, "supabaseAnonKey": supabase_anon_key}|tojson }};</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <main id="auth-view" class="auth-shell">
+      <section class="auth-brand">
+        <a class="brand-lockup" href="#" aria-label="Mathesis Hub home">
+          <span class="brand-mark">M</span><span>mathesis<span class="brand-light"> hub</span></span>
+        </a>
+        <div class="brand-message">
+          <span class="eyebrow">A little progress, every day</span>
+          <h1>Make room for<br><span>what you want to learn.</span></h1>
+          <p>Your learning, thoughtfully organized. Pick up where you left off and keep moving at your own pace.</p>
+        </div>
+        <p class="brand-foot">Your journey. Your knowledge. Your progress.</p>
+      </section>
+      <section class="auth-panel">
+        <div class="auth-card">
+          <div class="mobile-brand brand-lockup"><span class="brand-mark">M</span><span>mathesis<span class="brand-light"> hub</span></span></div>
+          <div id="login-form-wrap">
+            <span class="eyebrow">YOUR LEARNING SPACE</span>
+            <h2>Welcome back</h2>
+            <p class="muted">Sign in to continue your learning journey.</p>
+            <form id="login-form">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <div class="form-row"><span></span><button type="button" class="text-button" id="forgot-password">Forgot password?</button></div>
+              <button class="primary-button" type="submit">Sign in <span aria-hidden="true">↗</span></button>
+              <p id="auth-message" class="message" role="status" aria-live="polite"></p>
+            </form>
+            <p class="invite-note"><span class="invite-dot"></span>Mathesis Hub is currently invitation only.</p>
+          </div>
+          <div id="reset-form-wrap" hidden>
+            <span class="eyebrow">ACCOUNT RECOVERY</span>
+            <h2>Choose a new password</h2>
+            <p class="muted">Use at least 8 characters for your new password.</p>
+            <form id="reset-form">
+              <label for="new-password">New password</label>
+              <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+              <label for="confirm-password">Confirm new password</label>
+              <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+              <button class="primary-button" type="submit">Update password <span aria-hidden="true">↗</span></button>
+              <p id="reset-message" class="message" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+        <div class="auth-bottom">A calmer way to keep learning.</div>
+      </section>
+    </main>
+
+    <div id="dashboard-view" class="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand-lockup side-brand" href="#"><span class="brand-mark">M</span><span>mathesis<span class="brand-light"> hub</span></span></a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav aria-label="Main navigation">
+          <a class="nav-item active" href="#dashboard"><span class="nav-icon">▦</span>Overview</a>
+          <a class="nav-item" id="learning-nav" href="#learning"><span class="nav-icon">⌘</span>My learning</a>
+          <a class="nav-item" id="study-nav" href="#study"><span class="nav-icon">◷</span>Study sessions</a>
+          <a class="nav-item" id="journal-nav" href="#journal"><span class="nav-icon">▤</span>Journal</a>
+          <a class="nav-item" id="analytics-nav" href="#analytics"><span class="nav-icon">⌁</span>Analytics</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="profile-chip"><button type="button" class="profile-info-button" id="edit-profile"><div class="avatar" id="avatar-initials">L</div><div class="profile-copy"><strong id="profile-name">Learner</strong><span id="profile-email"></span></div></button><button class="icon-button" id="sign-out" aria-label="Sign out" title="Sign out">↗</button></div>
+        </div>
+      </aside>
+      <main class="dashboard-main">
+        <header class="topbar"><div><span class="eyebrow">MONDAY, YOUR WAY</span><div class="topbar-title">Overview</div></div><div class="topbar-right"><span class="status-pill"><span class="invite-dot"></span>YOUR LEARNING SPACE</span></div></header>
+        <section class="welcome-row"><div><span class="eyebrow">YOUR JOURNEY, AT A GLANCE</span><h1>Good to see you, <span id="welcome-name">Learner</span><span class="wave">✳</span></h1><p>Small steps add up. Here’s where your learning stands.</p></div><div class="date-chip" id="today-date"></div></section>
+        <section class="stats-grid" aria-label="Learning summary">
+          <article class="stat-card"><div class="stat-heading">LEARNING PATHS <span class="stat-icon sage">↗</span></div><div class="stat-number" id="path-count">—</div><div class="stat-caption">paths in your library</div></article>
+          <article class="stat-card"><div class="stat-heading">TOPICS COMPLETED <span class="stat-icon blue">✓</span></div><div class="stat-number" id="topic-count">—</div><div class="stat-caption">a growing collection</div></article>
+          <article class="stat-card progress-stat"><div class="stat-heading">OVERALL PROGRESS <span class="stat-icon amber">◷</span></div><div class="stat-number"><span id="progress-number">—</span><small>%</small></div><div class="progress-track"><span id="progress-bar"></span></div></article>
+          <article class="stat-card"><div class="stat-heading">STUDY TIME <span class="stat-icon rose">◷</span></div><div class="stat-number" id="study-time">—</div><div class="stat-caption">in the past 7 days</div></article>
+        </section>
+        <section class="content-grid">
+          <article class="panel paths-panel"><div class="panel-heading"><div><span class="eyebrow">KEEP THE MOMENTUM</span><h2>Your learning paths</h2></div><span class="panel-counter" id="path-counter">0 paths</span></div><div id="paths-list" class="paths-list"></div><div id="empty-paths" class="empty-state"><div class="empty-symbol">✳</div><h3>Your next chapter starts here</h3><p>Your learning paths will show up here once they’re added.</p></div></article>
+          <article class="panel activity-panel"><div class="panel-heading"><div><span class="eyebrow">A MOMENT TO REFLECT</span><h2>Recent activity</h2></div><span class="activity-mark">↗</span></div><div id="activity-list" class="activity-list"></div><div id="empty-activity" class="empty-state compact"><div class="empty-symbol">◷</div><h3>Make time for learning</h3><p>Your study sessions will appear here.</p></div></article>
+        </section>
+        <footer class="dashboard-footer"><span>One thing at a time.</span><span>Mathesis · the practice of learning</span></footer>
+        <p id="dashboard-message" class="message dashboard-message" role="status"></p>
+      </main>
+      <dialog id="learning-dialog" class="learning-dialog" aria-labelledby="learning-title">
+        <div class="learning-dialog-card">
+          <div class="learning-dialog-head">
+            <div class="learning-title-wrap"><button type="button" id="learning-back" class="secondary-button learning-back" hidden>← Back</button><span class="eyebrow">YOUR LIBRARY</span><h2 id="learning-title">My learning</h2></div>
+            <button type="button" class="icon-button dialog-close" id="close-learning" aria-label="Close">×</button>
+          </div>
+          <div id="learning-list-view">
+            <div class="learning-toolbar"><p>Build a path around something you want to learn.</p><button type="button" class="primary-button compact-button" id="new-path">+ New path</button></div>
+            <p id="learning-message" class="message" role="status" aria-live="polite"></p>
+            <div id="learning-path-list" class="learning-path-list"></div>
+            <div id="learning-empty" class="empty-state"><div class="empty-symbol">✳</div><h3>A fresh path starts here</h3><p>Create a learning path to give your goals a home.</p></div>
+          </div>
+          <div id="subject-view" hidden>
+            <div class="learning-toolbar"><p id="selected-path-name"></p><button type="button" class="primary-button compact-button" id="new-subject">+ New subject</button></div>
+            <p id="subject-message" class="message" role="status" aria-live="polite"></p>
+            <div id="subject-list" class="learning-path-list"></div>
+            <div id="subject-empty" class="empty-state"><div class="empty-symbol">⌘</div><h3>Organize this path</h3><p>Add subjects, then add topics to each one.</p></div>
+          </div>
+          <div id="topic-view" hidden>
+            <div class="learning-toolbar"><p id="selected-subject-name"></p><button type="button" class="primary-button compact-button" id="new-topic">+ New topic</button></div>
+            <p id="topic-message" class="message" role="status" aria-live="polite"></p>
+            <div id="topic-list" class="learning-path-list"></div>
+            <div id="topic-empty" class="empty-state"><div class="empty-symbol">✳</div><h3>Start with one topic</h3><p>Add something specific you want to learn in this subject.</p></div>
+          </div>
+          <form id="path-form" class="path-form" hidden>
+            <label for="path-name">Path name</label>
+            <input id="path-name" name="name" maxlength="120" required placeholder="e.g. Introduction to astronomy">
+            <label for="path-category">Category</label>
+            <input id="path-category" name="category" maxlength="60" placeholder="e.g. Science">
+            <label for="path-description">Description</label>
+            <textarea id="path-description" name="description" maxlength="2000" rows="3" placeholder="What would you like to learn?"></textarea>
+            <label for="path-status">Status</label>
+            <select id="path-status" name="status"><option value="active">Active</option><option value="paused">Paused</option><option value="completed">Completed</option><option value="archived">Archived</option></select>
+            <p id="path-form-message" class="message" role="status" aria-live="polite"></p>
+            <div class="path-form-actions"><button type="button" class="secondary-button" id="cancel-path">Cancel</button><button type="submit" class="primary-button compact-button" id="save-path">Save path</button></div>
+          </form>
+          <form id="entity-form" class="path-form" hidden>
+            <label for="entity-name" id="entity-name-label">Name</label>
+            <input id="entity-name" maxlength="180" required>
+            <div id="entity-description-wrap"><label for="entity-description">Description</label><textarea id="entity-description" maxlength="2000" rows="3" placeholder="Optional details"></textarea></div>
+            <div id="entity-status-wrap" hidden><label for="entity-status">Status</label><select id="entity-status"><option value="pending">Pending</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option></select></div>
+            <p id="entity-form-message" class="message" role="status" aria-live="polite"></p>
+            <div class="path-form-actions"><button type="button" class="secondary-button" id="cancel-entity">Cancel</button><button type="submit" class="primary-button compact-button" id="save-entity">Save</button></div>
+          </form>
+        </div>
+      </dialog>
+      <dialog id="profile-dialog" class="learning-dialog" aria-labelledby="profile-title">
+        <div class="learning-dialog-card profile-dialog-card">
+          <div class="learning-dialog-head"><div><span class="eyebrow">ACCOUNT SETTINGS</span><h2 id="profile-title">Your profile</h2></div><button type="button" class="icon-button dialog-close" id="close-profile" aria-label="Close">×</button></div>
+          <form id="profile-form" class="path-form">
+            <label for="profile-email-input">Email</label><input id="profile-email-input" type="email" readonly>
+            <label for="profile-full-name">Display name</label><input id="profile-full-name" maxlength="100" placeholder="Your name">
+            <label for="profile-timezone">Timezone</label><input id="profile-timezone" maxlength="80" required placeholder="Asia/Kolkata">
+            <p id="profile-message" class="message" role="status" aria-live="polite"></p>
+            <div class="path-form-actions"><button type="button" class="secondary-button" id="cancel-profile">Cancel</button><button type="submit" class="primary-button compact-button" id="save-profile">Save changes</button></div>
+          </form>
+        </div>
+      </dialog>
+      <dialog id="study-dialog" class="learning-dialog" aria-labelledby="study-title">
+        <div class="learning-dialog-card">
+          <div class="learning-dialog-head"><div><span class="eyebrow">FOCUS TIME</span><h2 id="study-title">Study sessions</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="study-dialog" aria-label="Close">×</button></div>
+          <section id="session-start-view">
+            <p class="muted dialog-description">Start a timer when you begin studying. Stop it when you finish.</p>
+            <label for="session-path">Learning path <span class="muted">(optional)</span></label>
+            <select id="session-path" class="dialog-input"><option value="">Independent study</option></select>
+            <button type="button" class="primary-button session-start-button" id="start-session">Start studying</button>
+          </section>
+          <section id="session-running-view" hidden>
+            <div class="running-session"><span class="invite-dot"></span><span>SESSION IN PROGRESS</span></div>
+            <div class="session-clock" id="session-clock">00:00:00</div>
+            <p class="muted" id="session-path-label"></p>
+            <button type="button" class="stop-button" id="stop-session">Stop session</button>
+          </section>
+          <p id="session-message" class="message" role="status" aria-live="polite"></p>
+          <div class="session-history-wrap"><div class="eyebrow">RECENT SESSIONS</div><div id="session-history" class="session-history"></div></div>
+        </div>
+      </dialog>
+      <dialog id="journal-dialog" class="learning-dialog" aria-labelledby="journal-title">
+        <div class="learning-dialog-card">
+          <div class="learning-dialog-head"><div><span class="eyebrow">REFLECT AND REMEMBER</span><h2 id="journal-title">Learning journal</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="journal-dialog" aria-label="Close">×</button></div>
+          <div id="journal-list-view">
+            <div class="learning-toolbar"><p>Capture what you learned and what you want to revisit.</p><button type="button" class="primary-button compact-button" id="new-journal-entry">+ New entry</button></div>
+            <p id="journal-message" class="message" role="status" aria-live="polite"></p>
+            <div id="journal-list" class="journal-list"></div>
+            <div id="journal-empty" class="empty-state"><div class="empty-symbol">▤</div><h3>Save a learning moment</h3><p>Your journal entries will appear here.</p></div>
+          </div>
+          <form id="journal-form" class="path-form" hidden>
+            <label for="journal-title-input">Title</label><input id="journal-title-input" maxlength="160" required>
+            <label for="journal-date">Date</label><input id="journal-date" type="date" required>
+            <label for="journal-path">Learning path</label><select id="journal-path" class="dialog-input"><option value="">None</option></select>
+            <label for="journal-subject">Subject</label><select id="journal-subject" class="dialog-input"><option value="">None</option></select>
+            <label for="journal-learned">What did you learn?</label><textarea id="journal-learned" maxlength="10000" rows="3"></textarea>
+            <label for="journal-notes">Personal notes</label><textarea id="journal-notes" maxlength="10000" rows="3"></textarea>
+            <p id="journal-form-message" class="message" role="status" aria-live="polite"></p>
+            <div class="path-form-actions"><button type="button" class="secondary-button" id="cancel-journal">Cancel</button><button type="submit" class="primary-button compact-button" id="save-journal">Save entry</button></div>
+          </form>
+        </div>
+      </dialog>
+      <dialog id="analytics-dialog" class="learning-dialog analytics-dialog" aria-labelledby="analytics-title">
+        <div class="learning-dialog-card">
+          <div class="learning-dialog-head"><div><span class="eyebrow">YOUR CONSISTENCY, OVER TIME</span><h2 id="analytics-title">Learning analytics</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="analytics-dialog" aria-label="Close">×</button></div>
+          <p id="analytics-message" class="message" role="status" aria-live="polite"></p>
+          <section class="analytics-stats">
+            <article class="stat-card"><div class="stat-heading">LAST 7 DAYS</div><div class="stat-number" id="analytics-week-time">0m</div><div class="stat-caption">study time</div></article>
+            <article class="stat-card"><div class="stat-heading">LAST 30 DAYS</div><div class="stat-number" id="analytics-month-time">0m</div><div class="stat-caption">study time</div></article>
+            <article class="stat-card"><div class="stat-heading">TOPICS COMPLETE</div><div class="stat-number" id="analytics-topics">0 / 0</div><div class="stat-caption">across your subjects</div></article>
+          </section>
+          <section class="analytics-grid">
+            <article class="panel chart-panel"><h3>Study time - last 7 days</h3><div class="chart-wrap"><canvas id="weekly-chart"></canvas></div></article>
+            <article class="panel chart-panel"><h3>Study time - last 30 days</h3><div class="chart-wrap"><canvas id="monthly-chart"></canvas></div></article>
+            <article class="panel chart-panel"><h3>Topic status</h3><div class="chart-wrap doughnut-wrap"><canvas id="topics-chart"></canvas></div></article>
+            <article class="panel chart-panel"><h3>Path progress</h3><div class="chart-wrap"><canvas id="paths-chart"></canvas></div></article>
+          </section>
+        </div>
+      </dialog>
+    </div>
+  </body>
+</html>
