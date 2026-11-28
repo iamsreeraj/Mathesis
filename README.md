@@ -48,7 +48,7 @@ Never put a Supabase service-role or secret key in `.env` for this app or in bro
 
 ## Deploying on Render
 
-Create a Blueprint from this repository using `render.yaml`. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Render service environment; Render generates `FLASK_SECRET_KEY`. After the first deploy, add the Render URL to Supabase Auth's site URL and allowed redirect URLs. The browser uses the deployed site's own address for password-reset redirects.
+Create a Blueprint from this repository using `render.yaml`; it specifies Render's free web-service plan. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Render service environment; Render generates `FLASK_SECRET_KEY`. After the first deploy, add the Render URL to Supabase Auth's site URL and allowed redirect URLs. The browser uses the deployed site's own address for password-reset redirects.
 
 ## Development plan
 
