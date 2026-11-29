@@ -18,9 +18,9 @@ def create_app(test_config=None):
     load_dotenv()
     app = Flask(__name__)
     app.config.update(
-        SECRET_KEY=os.getenv("FLASK_SECRET_KEY", "dev-only-change-me"),
-        SUPABASE_URL=os.getenv("SUPABASE_URL", "").rstrip("/"),
-        SUPABASE_ANON_KEY=os.getenv("SUPABASE_ANON_KEY", ""),
+        SECRET_KEY=os.getenv("FLASK_SECRET_KEY", "dev-only-change-me").strip(),
+        SUPABASE_URL=os.getenv("SUPABASE_URL", "").strip().rstrip("/"),
+        SUPABASE_ANON_KEY=os.getenv("SUPABASE_ANON_KEY", "").strip(),
     )
     if test_config:
         app.config.update(test_config)
