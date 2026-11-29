@@ -590,10 +590,8 @@ async function showDashboard() {
   document.querySelector('#topic-count').textContent = `${data.completed_topics} / ${data.total_topics}`;
   document.querySelector('#progress-number').textContent = data.overall_progress;
   document.querySelector('#progress-bar').style.width = `${data.overall_progress}%`;
-  document.querySelector('#study-time').textContent = data.weekly_minutes >= 60 ? `${Math.floor(data.weekly_minutes / 60)}h ${data.weekly_minutes % 60}m` : `${data.weekly_minutes}m`;
   document.querySelector('#path-counter').textContent = `${data.path_count} ${data.path_count === 1 ? 'path' : 'paths'}`;
   renderPaths(data.paths);
-  renderActivity(data.recent_sessions);
 }
 
 function renderPaths(paths) {
@@ -617,30 +615,6 @@ function renderPaths(paths) {
     badge.className = `path-status status-${path.status || 'active'}`;
     badge.textContent = (path.status || 'active').replaceAll('_', ' ');
     row.append(marker, copy, badge);
-    list.append(row);
-  });
-}
-
-function renderActivity(sessions) {
-  const list = document.querySelector('#activity-list');
-  list.replaceChildren();
-  document.querySelector('#empty-activity').hidden = sessions.length > 0;
-  sessions.slice(0, 4).forEach((session) => {
-    const row = document.createElement('div');
-    row.className = 'activity-row';
-    const mark = document.createElement('span');
-    mark.className = 'activity-dot';
-    const copy = document.createElement('div');
-    copy.className = 'activity-copy';
-    const title = document.createElement('strong');
-    title.textContent = 'Study session';
-    const date = document.createElement('span');
-    date.textContent = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date(session.started_at));
-    const duration = document.createElement('span');
-    duration.className = 'activity-duration';
-    duration.textContent = `${session.duration_minutes || 0} min`;
-    copy.append(title, date);
-    row.append(mark, copy, duration);
     list.append(row);
   });
 }
@@ -681,12 +655,8 @@ function explainResetError(error) {
   return error.message || 'Supabase could not send the reset email. Check the Auth logs in your Supabase dashboard.';
 }
 
-// Study sessions are explicit: time is recorded only between Start and Stop.
-const studyDialog = document.querySelector('#study-dialog');
 const journalDialog = document.querySelector('#journal-dialog');
 const analyticsDialog = document.querySelector('#analytics-dialog');
-let activeSession = null;
-let sessionTicker = null;
 let journalEntries = [];
 let journalEditingId = null;
 let journalPaths = [];
@@ -694,7 +664,6 @@ let journalSubjects = [];
 const analyticsCharts = {};
 
 for (const [navId, dialog, loader] of [
-  ['study-nav', studyDialog, loadStudySessions],
   ['journal-nav', journalDialog, loadJournal],
   ['analytics-nav', analyticsDialog, loadAnalytics],
 ]) {
@@ -716,88 +685,6 @@ for (const [navId, dialog, loader] of [
 document.querySelectorAll('[data-close-dialog]').forEach((button) => {
   button.addEventListener('click', () => document.querySelector(`#${button.dataset.closeDialog}`).close());
 });
-
-document.querySelector('#start-session').addEventListener('click', async (event) => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  setMessage(document.querySelector('#session-message'), 'Starting timer…', '');
-  try {
-    const response = await authenticatedFetch('/api/study-sessions', {
-      method: 'POST', body: JSON.stringify({ learning_path_id: document.querySelector('#session-path').value || null }),
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'The timer could not be started.');
-    await loadStudySessions();
-    setMessage(document.querySelector('#session-message'), 'Timer started. Stop it when you finish studying.', 'success');
-  } catch (error) {
-    setMessage(document.querySelector('#session-message'), error.message || 'The timer could not be started.', 'error');
-  } finally { button.disabled = false; }
-});
-
-document.querySelector('#stop-session').addEventListener('click', async (event) => {
-  const button = event.currentTarget;
-  if (!activeSession) return;
-  button.disabled = true;
-  try {
-    const response = await authenticatedFetch(`/api/study-sessions/${activeSession.id}/stop`, { method: 'PATCH' });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'The session could not be stopped.');
-    await loadStudySessions();
-    setMessage(document.querySelector('#session-message'), 'Session saved.', 'success');
-    await showDashboard();
-  } catch (error) {
-    setMessage(document.querySelector('#session-message'), error.message || 'The session could not be stopped.', 'error');
-  } finally { button.disabled = false; }
-});
-
-async function loadStudySessions() {
-  setMessage(document.querySelector('#session-message'), 'Loading sessions…', '');
-  const [sessionResponse, pathResponse] = await Promise.all([
-    authenticatedFetch('/api/study-sessions'), authenticatedFetch('/api/learning-paths'),
-  ]);
-  const [sessionData, pathData] = await Promise.all([sessionResponse.json(), pathResponse.json()]);
-  if (!sessionResponse.ok) throw new Error(sessionData.error || 'Sessions could not be loaded.');
-  if (!pathResponse.ok) throw new Error(pathData.error || 'Learning paths could not be loaded.');
-  const pathSelect = document.querySelector('#session-path');
-  const chosen = pathSelect.value;
-  replaceOptions(pathSelect, pathData.paths, 'Independent study');
-  if (pathData.paths.some((path) => path.id === chosen)) pathSelect.value = chosen;
-  const pathNames = new Map(pathData.paths.map((path) => [path.id, path.name]));
-  activeSession = sessionData.active_session;
-  document.querySelector('#session-start-view').hidden = Boolean(activeSession);
-  document.querySelector('#session-running-view').hidden = !activeSession;
-  if (sessionTicker) clearInterval(sessionTicker);
-  if (activeSession) {
-    document.querySelector('#session-path-label').textContent = pathNames.get(activeSession.learning_path_id) || 'Independent study';
-    document.querySelector('#session-started-at').textContent = `Started ${formatDateTime(activeSession.started_at)} · the timer continues if you leave this screen`;
-    updateSessionClock();
-    sessionTicker = window.setInterval(updateSessionClock, 1000);
-  } else {
-    document.querySelector('#session-started-at').textContent = '';
-  }
-  const history = document.querySelector('#session-history');
-  history.replaceChildren();
-  const finished = sessionData.sessions.filter((session) => session.ended_at).slice(0, 12);
-  if (!finished.length) {
-    const empty = document.createElement('p'); empty.className = 'muted'; empty.textContent = 'Completed sessions will show here.'; history.append(empty);
-  }
-  finished.forEach((session) => {
-    const row = document.createElement('div'); row.className = 'session-history-row';
-    const title = document.createElement('span');
-    title.textContent = `${formatDateTime(session.started_at)} · ${pathNames.get(session.learning_path_id) || 'Independent study'}`;
-    const duration = document.createElement('span'); duration.textContent = formatMinutes(session.duration_minutes || 0);
-    row.append(title, duration); history.append(row);
-  });
-  if (!document.querySelector('#session-message').classList.contains('success')) setMessage(document.querySelector('#session-message'), '', '');
-}
-
-function updateSessionClock() {
-  if (!activeSession) return;
-  const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(activeSession.started_at)) / 1000));
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  document.querySelector('#session-clock').textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
-}
 
 document.querySelector('#new-journal-entry').addEventListener('click', async () => {
   journalEditingId = null;
@@ -938,20 +825,12 @@ async function loadAnalytics() {
 }
 
 function renderAnalytics(data) {
-  const now = new Date();
-  const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const weekDates = Array.from({ length: 7 }, (_, i) => new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() - 6 + i));
-  const monthDates = Array.from({ length: 30 }, (_, i) => new Date(startDay.getFullYear(), startDay.getMonth(), startDay.getDate() - 29 + i));
-  const key = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  const minutesFor = (date) => data.sessions.filter((session) => session.ended_at && key(new Date(session.started_at)) === key(date)).reduce((sum, session) => sum + (Number(session.duration_minutes) || 0), 0);
-  const weekMinutes = weekDates.reduce((sum, date) => sum + minutesFor(date), 0);
-  const monthMinutes = monthDates.reduce((sum, date) => sum + minutesFor(date), 0);
-  document.querySelector('#analytics-week-time').textContent = formatMinutes(weekMinutes);
-  document.querySelector('#analytics-month-time').textContent = formatMinutes(monthMinutes);
   const topicCounts = Object.fromEntries(['pending', 'ongoing', 'completed'].map((status) => [
     status, data.topics.filter((topic) => topic.status === status).length,
   ]));
   document.querySelector('#analytics-topics').textContent = `${topicCounts.completed} / ${data.topics.length}`;
+  document.querySelector('#analytics-ongoing-summary').textContent = String(topicCounts.ongoing);
+  document.querySelector('#analytics-path-summary').textContent = String(data.paths.length);
   document.querySelector('#analytics-pending-note').textContent = topicCounts.pending
     ? `${topicCounts.pending} pending ${topicCounts.pending === 1 ? 'topic is' : 'topics are'} not included in this comparison.`
     : 'Showing topics in progress and completed topics.';
@@ -959,11 +838,8 @@ function renderAnalytics(data) {
   const subjectsById = new Map(data.subjects.map((subject) => [subject.id, subject]));
   renderAnalyticsTopicList('ongoing', data.topics.filter((topic) => topic.status === 'ongoing'), subjectsById, pathNames);
   renderAnalyticsTopicList('completed', data.topics.filter((topic) => topic.status === 'completed'), subjectsById, pathNames);
-  renderAnalyticsSessions(data.sessions.filter((session) => session.ended_at).slice(-6).reverse(), pathNames);
   if (!window.Chart) return;
   const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#aab3a7', boxWidth: 10, font: { size: 10 } } } }, scales: { x: { ticks: { color: '#929c91', maxRotation: 0, autoSkip: true }, grid: { color: '#29302a' } }, y: { beginAtZero: true, ticks: { color: '#929c91', precision: 0 }, grid: { color: '#29302a' } } } };
-  makeChart('weekly', '#weekly-chart', 'bar', { labels: weekDates.map((date) => date.toLocaleDateString(undefined, { weekday: 'short' })), datasets: [{ label: 'Minutes', data: weekDates.map(minutesFor), backgroundColor: '#aabe9a', borderRadius: 4 }] }, chartOptions);
-  makeChart('monthly', '#monthly-chart', 'line', { labels: monthDates.map((date) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })), datasets: [{ label: 'Minutes', data: monthDates.map(minutesFor), borderColor: '#aabe9a', backgroundColor: '#aabe9a22', fill: true, tension: .28, pointRadius: 1 }] }, chartOptions);
   makeChart('topics', '#topics-chart', 'doughnut', { labels: ['Ongoing', 'Completed'], datasets: [{ data: [topicCounts.ongoing, topicCounts.completed], backgroundColor: ['#d2ad76', '#86abc3'], borderColor: '#171b18', borderWidth: 3 }] }, { responsive: true, maintainAspectRatio: false, plugins: chartOptions.plugins });
   const subjectPath = new Map(data.subjects.map((subject) => [subject.id, subject.learning_path_id]));
   const pathStats = data.paths.map((path) => {
@@ -990,23 +866,6 @@ function renderAnalyticsTopicList(status, topics, subjectsById, pathNames) {
   });
 }
 
-function renderAnalyticsSessions(sessions, pathNames) {
-  const list = document.querySelector('#analytics-session-list');
-  const empty = document.querySelector('#analytics-session-empty');
-  list.replaceChildren();
-  empty.hidden = sessions.length > 0;
-  sessions.forEach((session) => {
-    const row = document.createElement('div'); row.className = 'analytics-record';
-    const copy = document.createElement('div'); copy.className = 'analytics-record-copy';
-    const title = document.createElement('strong');
-    title.textContent = pathNames.get(session.learning_path_id) || 'Independent study';
-    const detail = document.createElement('span'); detail.textContent = formatDateTime(session.started_at);
-    const duration = document.createElement('span'); duration.className = 'analytics-record-meta';
-    duration.textContent = formatMinutes(session.duration_minutes || 0);
-    copy.append(title, detail); row.append(copy, duration); list.append(row);
-  });
-}
-
 function makeChart(name, selector, type, chartData, options) {
   if (analyticsCharts[name]) analyticsCharts[name].destroy();
   analyticsCharts[name] = new window.Chart(document.querySelector(selector), { type, data: chartData, options });
@@ -1020,13 +879,4 @@ function replaceOptions(select, items, emptyLabel) {
 
 function localDateInput(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-function formatDateTime(value) {
-  return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value));
-}
-
-function formatMinutes(value) {
-  const minutes = Math.max(0, Math.round(Number(value) || 0));
-  return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
 }

@@ -1,6 +1,6 @@
 import os
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from functools import wraps
 from uuid import UUID
 
@@ -233,12 +233,10 @@ def create_app(test_config=None):
     @app.get("/api/dashboard")
     @require_auth
     def dashboard_data():
-        week_start = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
         try:
             profiles = supabase_rows("profiles", {"select": "full_name,timezone", "id": f"eq.{g.user['id']}", "limit": "1"})
             paths = supabase_rows("learning_paths", {"select": "id,name,status,category,created_at", "order": "created_at.desc"})
             topics = supabase_rows("topics", {"select": "id,status"})
-            sessions = supabase_rows("study_sessions", {"select": "id,duration_minutes,started_at", "started_at": f"gte.{week_start}", "order": "started_at.desc"})
         except requests.RequestException:
             app.logger.exception("Supabase data request failed")
             return jsonify(error="Learning data is temporarily unavailable."), 503
@@ -248,7 +246,6 @@ def create_app(test_config=None):
 
         completed = sum(topic.get("status") == "completed" for topic in topics)
         overall = round(completed / len(topics) * 100) if topics else 0
-        weekly_minutes = sum(session.get("duration_minutes", 0) or 0 for session in sessions)
         profile = profiles[0] if profiles else {}
         return jsonify(
             display_name=profile.get("full_name") or (g.user.get("user_metadata") or {}).get("full_name")
@@ -260,8 +257,6 @@ def create_app(test_config=None):
             completed_topics=completed,
             total_topics=len(topics),
             overall_progress=overall,
-            weekly_minutes=weekly_minutes,
-            recent_sessions=sessions,
         )
 
     @app.get("/api/learning-paths")
@@ -475,62 +470,6 @@ def create_app(test_config=None):
             app.logger.exception("Could not update profile")
             return jsonify(error="Profile changes could not be saved."), 503
 
-    @app.get("/api/study-sessions")
-    @require_auth
-    def list_study_sessions():
-        try:
-            sessions = supabase_rows(
-                "study_sessions",
-                {"select": "id,learning_path_id,started_at,ended_at,duration_minutes,notes", "order": "started_at.desc", "limit": "100"},
-            )
-            active = next((item for item in sessions if item.get("ended_at") is None), None)
-            return jsonify(active_session=active, sessions=sessions)
-        except (requests.RequestException, ValueError):
-            app.logger.exception("Could not load study sessions")
-            return jsonify(error="Study sessions are temporarily unavailable."), 503
-
-    @app.post("/api/study-sessions")
-    @require_auth
-    def start_study_session():
-        data = request.get_json(silent=True)
-        if not isinstance(data, dict) or set(data) - {"learning_path_id"}:
-            return jsonify(error="Choose a learning path or leave it blank."), 400
-        path_id = data.get("learning_path_id")
-        if path_id:
-            try:
-                path_id = str(UUID(path_id))
-            except (TypeError, ValueError, AttributeError):
-                return jsonify(error="Choose a valid learning path."), 400
-        try:
-            active = supabase_rows("study_sessions", {"select": "id", "ended_at": "is.null", "limit": "1"})
-            if active:
-                return jsonify(error="A study session is already running. Stop it before starting another."), 409
-            payload = {"user_id": g.user["id"], "started_at": datetime.now(timezone.utc).isoformat()}
-            if path_id:
-                payload["learning_path_id"] = path_id
-            rows = supabase_write("POST", "study_sessions", payload=payload)
-            return jsonify(session=rows[0]), 201
-        except (requests.RequestException, ValueError, IndexError):
-            app.logger.exception("Could not start study session")
-            return jsonify(error="The study session could not be started."), 503
-
-    @app.patch("/api/study-sessions/<uuid:session_id>/stop")
-    @require_auth
-    def stop_study_session(session_id):
-        try:
-            rows = supabase_write(
-                "PATCH",
-                "study_sessions",
-                query={"id": f"eq.{session_id}", "ended_at": "is.null"},
-                payload={"ended_at": datetime.now(timezone.utc).isoformat()},
-            )
-            if not rows:
-                return jsonify(error="Running study session not found."), 404
-            return jsonify(session=rows[0])
-        except (requests.RequestException, ValueError, IndexError):
-            app.logger.exception("Could not stop study session")
-            return jsonify(error="The study session could not be stopped."), 503
-
     @app.get("/api/journal")
     @require_auth
     def list_journal_entries():
@@ -589,16 +528,11 @@ def create_app(test_config=None):
     @app.get("/api/analytics")
     @require_auth
     def analytics_data():
-        since = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
         try:
             paths = supabase_rows("learning_paths", {"select": "id,name,status"})
             subjects = supabase_rows("subjects", {"select": "id,learning_path_id,name"})
             topics = supabase_rows("topics", {"select": "id,subject_id,name,status"})
-            sessions = supabase_rows(
-                "study_sessions",
-                {"select": "id,learning_path_id,started_at,ended_at,duration_minutes", "started_at": f"gte.{since}", "order": "started_at.asc", "limit": "2000"},
-            )
-            return jsonify(paths=paths, subjects=subjects, topics=topics, sessions=sessions)
+            return jsonify(paths=paths, subjects=subjects, topics=topics)
         except (requests.RequestException, ValueError):
             app.logger.exception("Could not load analytics")
             return jsonify(error="Analytics are temporarily unavailable."), 503

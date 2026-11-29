@@ -7,16 +7,15 @@ Mathesis Hub is a multi-user learning organizer built with Flask, Supabase Auth 
 ## Current foundation
 
 - Invitation-only sign-in with Supabase Auth, sign-out, and password reset email requests.
-- Dark, responsive dashboard with live learning path, topic, and study-session summaries.
+- Dark, responsive dashboard with live learning path and topic summaries.
 - Learning paths can be listed, created, edited, and deleted from the My Learning panel.
 - Paths can be organized into subjects and topics, with topic status tracking.
 - Profile settings can update the user's display name and timezone.
-- Study sessions use an explicit start/stop timer and are summarized on the dashboard.
 - Daily journal entries can be linked to learning paths and subjects.
-- Analytics summarize recent study time, compare ongoing and completed topics, list topic names by status, and show recent completed sessions and path progress with Chart.js.
+- Analytics compare ongoing and completed topics, list topic names by status, and show learning path progress with Chart.js.
 - Flask validates every protected request by sending the access token to Supabase Auth's `/auth/v1/user` endpoint.
 - The server sends the same user access token to Supabase PostgREST. PostgreSQL RLS policies and ownership-aware foreign keys keep each user's data separate.
-- Initial SQL migration creates profiles, learning paths, subjects, topics, journal entries, and study sessions.
+- The original SQL migrations still create the `study_sessions` table, but the application no longer reads or writes it. Existing session rows are left untouched.
 
 ## Architecture and request flow
 
@@ -31,7 +30,7 @@ The current auth is invitation-only by project configuration. In Supabase Dashbo
 ## Local setup
 
 1. Create a Supabase project and copy its project URL and publishable key (or anon key).
-2. Apply `supabase/migrations/202611270001_initial_schema.sql` in the Supabase SQL Editor. Also apply `supabase/migrations/202611280001_active_study_session_guard.sql` to enforce one running timer per user.
+2. Apply `supabase/migrations/202611270001_initial_schema.sql` in the Supabase SQL Editor.
 3. Copy `.env.example` to `.env`, fill in `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and a long random `FLASK_SECRET_KEY`.
 4. Create and activate a Python virtual environment, then install dependencies:
 
@@ -55,7 +54,7 @@ Create a Blueprint from this repository using `render.yaml`; it specifies Render
 1. **Foundation:** Flask factory, environment setup, invitation-only auth entry, protected dashboard API, baseline schema and RLS.
 2. **Learning paths:** validated CRUD endpoints and UI using the existing ownership model.
 3. **Learning organization and profile:** paths, subjects, topics, topic status updates, and basic profile settings.
-4. **Journal and study sessions:** date-aware entries and explicit session timing, with weekly aggregation.
-5. **Analytics:** study time, topic completion, and path progress charts. Continue with settings refinements and production hardening.
+4. **Journal:** date-aware entries linked to paths and subjects.
+5. **Analytics:** topic status lists and path progress charts. Continue with settings refinements and production hardening.
 
 Keep all work within this one application and schema; each step adds to the existing architecture.

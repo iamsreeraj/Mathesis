@@ -70,7 +70,6 @@
         <nav aria-label="Main navigation">
           <a class="nav-item active" href="#dashboard"><span class="nav-icon">▦</span>Overview</a>
           <a class="nav-item" id="learning-nav" href="#learning"><span class="nav-icon">⌘</span>My learning</a>
-          <a class="nav-item" id="study-nav" href="#study"><span class="nav-icon">◷</span>Study sessions</a>
           <a class="nav-item" id="journal-nav" href="#journal"><span class="nav-icon">▤</span>Journal</a>
           <a class="nav-item" id="analytics-nav" href="#analytics"><span class="nav-icon">⌁</span>Analytics</a>
         </nav>
@@ -85,11 +84,9 @@
           <article class="stat-card"><div class="stat-heading">LEARNING PATHS <span class="stat-icon sage">↗</span></div><div class="stat-number" id="path-count">—</div><div class="stat-caption">paths in your library</div></article>
           <article class="stat-card"><div class="stat-heading">TOPICS COMPLETED <span class="stat-icon blue">✓</span></div><div class="stat-number" id="topic-count">—</div><div class="stat-caption">a growing collection</div></article>
           <article class="stat-card progress-stat"><div class="stat-heading">OVERALL PROGRESS <span class="stat-icon amber">◷</span></div><div class="stat-number"><span id="progress-number">—</span><small>%</small></div><div class="progress-track"><span id="progress-bar"></span></div></article>
-          <article class="stat-card"><div class="stat-heading">STUDY TIME <span class="stat-icon rose">◷</span></div><div class="stat-number" id="study-time">—</div><div class="stat-caption">in the past 7 days</div></article>
         </section>
-        <section class="content-grid">
+        <section class="content-grid dashboard-learning-grid">
           <article class="panel paths-panel"><div class="panel-heading"><div><span class="eyebrow">KEEP THE MOMENTUM</span><h2>Your learning paths</h2></div><span class="panel-counter" id="path-counter">0 paths</span></div><div id="paths-list" class="paths-list"></div><div id="empty-paths" class="empty-state"><div class="empty-symbol">✳</div><h3>Your next chapter starts here</h3><p>Your learning paths will show up here once they’re added.</p></div></article>
-          <article class="panel activity-panel"><div class="panel-heading"><div><span class="eyebrow">A MOMENT TO REFLECT</span><h2>Recent activity</h2></div><span class="activity-mark">↗</span></div><div id="activity-list" class="activity-list"></div><div id="empty-activity" class="empty-state compact"><div class="empty-symbol">◷</div><h3>Make time for learning</h3><p>Your study sessions will appear here.</p></div></article>
         </section>
         <footer class="dashboard-footer"><span>One thing at a time.</span><span>Mathesis · the practice of learning</span></footer>
         <p id="dashboard-message" class="message dashboard-message" role="status"></p>
@@ -152,26 +149,6 @@
           </form>
         </div>
       </dialog>
-      <dialog id="study-dialog" class="learning-dialog" aria-labelledby="study-title">
-        <div class="learning-dialog-card">
-          <div class="learning-dialog-head"><div><span class="eyebrow">FOCUS TIME</span><h2 id="study-title">Study sessions</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="study-dialog" aria-label="Close">×</button></div>
-          <section id="session-start-view">
-            <p class="muted dialog-description">Start a timer when you begin studying. It keeps running if you leave this screen, so stop it when you finish.</p>
-            <label for="session-path">Learning path <span class="muted">(optional)</span></label>
-            <select id="session-path" class="dialog-input"><option value="">Independent study</option></select>
-            <button type="button" class="primary-button session-start-button" id="start-session">Start studying</button>
-          </section>
-          <section id="session-running-view" hidden>
-            <div class="running-session"><span class="invite-dot"></span><span>SESSION IN PROGRESS</span></div>
-            <div class="session-clock" id="session-clock">00:00:00</div>
-            <p class="muted" id="session-path-label"></p>
-            <p class="session-started-at" id="session-started-at"></p>
-            <button type="button" class="stop-button" id="stop-session">Stop session</button>
-          </section>
-          <p id="session-message" class="message" role="status" aria-live="polite"></p>
-          <div class="session-history-wrap"><div class="eyebrow">RECENT SESSIONS</div><div id="session-history" class="session-history"></div></div>
-        </div>
-      </dialog>
       <dialog id="journal-dialog" class="learning-dialog" aria-labelledby="journal-title">
         <div class="learning-dialog-card">
           <div class="learning-dialog-head"><div><span class="eyebrow">REFLECT AND REMEMBER</span><h2 id="journal-title">Learning journal</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="journal-dialog" aria-label="Close">×</button></div>
@@ -198,13 +175,11 @@
           <div class="learning-dialog-head"><div><span class="eyebrow">YOUR CONSISTENCY, OVER TIME</span><h2 id="analytics-title">Learning analytics</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="analytics-dialog" aria-label="Close">×</button></div>
           <p id="analytics-message" class="message" role="status" aria-live="polite"></p>
           <section class="analytics-stats">
-            <article class="stat-card"><div class="stat-heading">LAST 7 DAYS</div><div class="stat-number" id="analytics-week-time">0m</div><div class="stat-caption">study time</div></article>
-            <article class="stat-card"><div class="stat-heading">LAST 30 DAYS</div><div class="stat-number" id="analytics-month-time">0m</div><div class="stat-caption">study time</div></article>
-            <article class="stat-card"><div class="stat-heading">TOPICS COMPLETE</div><div class="stat-number" id="analytics-topics">0 / 0</div><div class="stat-caption">across your subjects</div></article>
+            <article class="stat-card"><div class="stat-heading">TOPICS COMPLETED</div><div class="stat-number" id="analytics-topics">0 / 0</div><div class="stat-caption">across your subjects</div></article>
+            <article class="stat-card"><div class="stat-heading">IN PROGRESS</div><div class="stat-number" id="analytics-ongoing-summary">0</div><div class="stat-caption">topics you’re working on</div></article>
+            <article class="stat-card"><div class="stat-heading">LEARNING PATHS</div><div class="stat-number" id="analytics-path-summary">0</div><div class="stat-caption">in your library</div></article>
           </section>
           <section class="analytics-grid">
-            <article class="panel chart-panel"><h3>Study time - last 7 days</h3><div class="chart-wrap"><canvas id="weekly-chart"></canvas></div></article>
-            <article class="panel chart-panel"><h3>Study time - last 30 days</h3><div class="chart-wrap"><canvas id="monthly-chart"></canvas></div></article>
             <article class="panel chart-panel"><h3>Ongoing vs completed topics</h3><p class="analytics-note" id="analytics-pending-note"></p><div class="chart-wrap doughnut-wrap"><canvas id="topics-chart"></canvas></div></article>
             <article class="panel chart-panel"><h3>Path progress</h3><div class="chart-wrap"><canvas id="paths-chart"></canvas></div></article>
           </section>
@@ -218,11 +193,6 @@
               <div class="panel-heading"><div><span class="eyebrow">COMPLETED</span><h3>Topics you’ve completed</h3></div><span class="panel-counter" id="completed-topic-count">0</span></div>
               <div id="completed-topic-list" class="analytics-list"></div>
               <p id="completed-topic-empty" class="analytics-empty" hidden>No completed topics yet.</p>
-            </article>
-            <article class="panel analytics-list-panel analytics-sessions-panel">
-              <div class="panel-heading"><div><span class="eyebrow">STUDY HISTORY</span><h3>Recent completed sessions</h3></div></div>
-              <div id="analytics-session-list" class="analytics-list"></div>
-              <p id="analytics-session-empty" class="analytics-empty" hidden>No completed study sessions yet.</p>
             </article>
           </section>
         </div>
