@@ -593,7 +593,7 @@ def create_app(test_config=None):
         try:
             paths = supabase_rows("learning_paths", {"select": "id,name,status"})
             subjects = supabase_rows("subjects", {"select": "id,learning_path_id,name"})
-            topics = supabase_rows("topics", {"select": "id,subject_id,status"})
+            topics = supabase_rows("topics", {"select": "id,subject_id,name,status"})
             sessions = supabase_rows(
                 "study_sessions",
                 {"select": "id,learning_path_id,started_at,ended_at,duration_minutes", "started_at": f"gte.{since}", "order": "started_at.asc", "limit": "2000"},

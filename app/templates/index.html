@@ -156,7 +156,7 @@
         <div class="learning-dialog-card">
           <div class="learning-dialog-head"><div><span class="eyebrow">FOCUS TIME</span><h2 id="study-title">Study sessions</h2></div><button type="button" class="icon-button dialog-close" data-close-dialog="study-dialog" aria-label="Close">×</button></div>
           <section id="session-start-view">
-            <p class="muted dialog-description">Start a timer when you begin studying. Stop it when you finish.</p>
+            <p class="muted dialog-description">Start a timer when you begin studying. It keeps running if you leave this screen, so stop it when you finish.</p>
             <label for="session-path">Learning path <span class="muted">(optional)</span></label>
             <select id="session-path" class="dialog-input"><option value="">Independent study</option></select>
             <button type="button" class="primary-button session-start-button" id="start-session">Start studying</button>
@@ -165,6 +165,7 @@
             <div class="running-session"><span class="invite-dot"></span><span>SESSION IN PROGRESS</span></div>
             <div class="session-clock" id="session-clock">00:00:00</div>
             <p class="muted" id="session-path-label"></p>
+            <p class="session-started-at" id="session-started-at"></p>
             <button type="button" class="stop-button" id="stop-session">Stop session</button>
           </section>
           <p id="session-message" class="message" role="status" aria-live="polite"></p>
@@ -204,8 +205,25 @@
           <section class="analytics-grid">
             <article class="panel chart-panel"><h3>Study time - last 7 days</h3><div class="chart-wrap"><canvas id="weekly-chart"></canvas></div></article>
             <article class="panel chart-panel"><h3>Study time - last 30 days</h3><div class="chart-wrap"><canvas id="monthly-chart"></canvas></div></article>
-            <article class="panel chart-panel"><h3>Topic status</h3><div class="chart-wrap doughnut-wrap"><canvas id="topics-chart"></canvas></div></article>
+            <article class="panel chart-panel"><h3>Ongoing vs completed topics</h3><p class="analytics-note" id="analytics-pending-note"></p><div class="chart-wrap doughnut-wrap"><canvas id="topics-chart"></canvas></div></article>
             <article class="panel chart-panel"><h3>Path progress</h3><div class="chart-wrap"><canvas id="paths-chart"></canvas></div></article>
+          </section>
+          <section class="analytics-lists">
+            <article class="panel analytics-list-panel">
+              <div class="panel-heading"><div><span class="eyebrow">IN PROGRESS</span><h3>Topics you’re working on</h3></div><span class="panel-counter" id="ongoing-topic-count">0</span></div>
+              <div id="ongoing-topic-list" class="analytics-list"></div>
+              <p id="ongoing-topic-empty" class="analytics-empty" hidden>No ongoing topics yet.</p>
+            </article>
+            <article class="panel analytics-list-panel">
+              <div class="panel-heading"><div><span class="eyebrow">COMPLETED</span><h3>Topics you’ve completed</h3></div><span class="panel-counter" id="completed-topic-count">0</span></div>
+              <div id="completed-topic-list" class="analytics-list"></div>
+              <p id="completed-topic-empty" class="analytics-empty" hidden>No completed topics yet.</p>
+            </article>
+            <article class="panel analytics-list-panel analytics-sessions-panel">
+              <div class="panel-heading"><div><span class="eyebrow">STUDY HISTORY</span><h3>Recent completed sessions</h3></div></div>
+              <div id="analytics-session-list" class="analytics-list"></div>
+              <p id="analytics-session-empty" class="analytics-empty" hidden>No completed study sessions yet.</p>
+            </article>
           </section>
         </div>
       </dialog>

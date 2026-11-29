@@ -13,7 +13,7 @@ Mathesis Hub is a multi-user learning organizer built with Flask, Supabase Auth 
 - Profile settings can update the user's display name and timezone.
 - Study sessions use an explicit start/stop timer and are summarized on the dashboard.
 - Daily journal entries can be linked to learning paths and subjects.
-- Analytics summarize recent study time, topic status, and learning path progress with Chart.js.
+- Analytics summarize recent study time, compare ongoing and completed topics, list topic names by status, and show recent completed sessions and path progress with Chart.js.
 - Flask validates every protected request by sending the access token to Supabase Auth's `/auth/v1/user` endpoint.
 - The server sends the same user access token to Supabase PostgREST. PostgreSQL RLS policies and ownership-aware foreign keys keep each user's data separate.
 - Initial SQL migration creates profiles, learning paths, subjects, topics, journal entries, and study sessions.

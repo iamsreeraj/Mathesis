@@ -769,8 +769,11 @@ async function loadStudySessions() {
   if (sessionTicker) clearInterval(sessionTicker);
   if (activeSession) {
     document.querySelector('#session-path-label').textContent = pathNames.get(activeSession.learning_path_id) || 'Independent study';
+    document.querySelector('#session-started-at').textContent = `Started ${formatDateTime(activeSession.started_at)} · the timer continues if you leave this screen`;
     updateSessionClock();
     sessionTicker = window.setInterval(updateSessionClock, 1000);
+  } else {
+    document.querySelector('#session-started-at').textContent = '';
   }
   const history = document.querySelector('#session-history');
   history.replaceChildren();
@@ -945,19 +948,63 @@ function renderAnalytics(data) {
   const monthMinutes = monthDates.reduce((sum, date) => sum + minutesFor(date), 0);
   document.querySelector('#analytics-week-time').textContent = formatMinutes(weekMinutes);
   document.querySelector('#analytics-month-time').textContent = formatMinutes(monthMinutes);
-  const counts = ['pending', 'ongoing', 'completed'].map((status) => data.topics.filter((topic) => topic.status === status).length);
-  document.querySelector('#analytics-topics').textContent = `${counts[2]} / ${data.topics.length}`;
+  const topicCounts = Object.fromEntries(['pending', 'ongoing', 'completed'].map((status) => [
+    status, data.topics.filter((topic) => topic.status === status).length,
+  ]));
+  document.querySelector('#analytics-topics').textContent = `${topicCounts.completed} / ${data.topics.length}`;
+  document.querySelector('#analytics-pending-note').textContent = topicCounts.pending
+    ? `${topicCounts.pending} pending ${topicCounts.pending === 1 ? 'topic is' : 'topics are'} not included in this comparison.`
+    : 'Showing topics in progress and completed topics.';
+  const pathNames = new Map(data.paths.map((path) => [path.id, path.name]));
+  const subjectsById = new Map(data.subjects.map((subject) => [subject.id, subject]));
+  renderAnalyticsTopicList('ongoing', data.topics.filter((topic) => topic.status === 'ongoing'), subjectsById, pathNames);
+  renderAnalyticsTopicList('completed', data.topics.filter((topic) => topic.status === 'completed'), subjectsById, pathNames);
+  renderAnalyticsSessions(data.sessions.filter((session) => session.ended_at).slice(-6).reverse(), pathNames);
   if (!window.Chart) return;
   const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#aab3a7', boxWidth: 10, font: { size: 10 } } } }, scales: { x: { ticks: { color: '#929c91', maxRotation: 0, autoSkip: true }, grid: { color: '#29302a' } }, y: { beginAtZero: true, ticks: { color: '#929c91', precision: 0 }, grid: { color: '#29302a' } } } };
   makeChart('weekly', '#weekly-chart', 'bar', { labels: weekDates.map((date) => date.toLocaleDateString(undefined, { weekday: 'short' })), datasets: [{ label: 'Minutes', data: weekDates.map(minutesFor), backgroundColor: '#aabe9a', borderRadius: 4 }] }, chartOptions);
   makeChart('monthly', '#monthly-chart', 'line', { labels: monthDates.map((date) => date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })), datasets: [{ label: 'Minutes', data: monthDates.map(minutesFor), borderColor: '#aabe9a', backgroundColor: '#aabe9a22', fill: true, tension: .28, pointRadius: 1 }] }, chartOptions);
-  makeChart('topics', '#topics-chart', 'doughnut', { labels: ['Pending', 'Ongoing', 'Completed'], datasets: [{ data: counts, backgroundColor: ['#71806e', '#d2ad76', '#86abc3'], borderColor: '#171b18', borderWidth: 3 }] }, { responsive: true, maintainAspectRatio: false, plugins: chartOptions.plugins });
+  makeChart('topics', '#topics-chart', 'doughnut', { labels: ['Ongoing', 'Completed'], datasets: [{ data: [topicCounts.ongoing, topicCounts.completed], backgroundColor: ['#d2ad76', '#86abc3'], borderColor: '#171b18', borderWidth: 3 }] }, { responsive: true, maintainAspectRatio: false, plugins: chartOptions.plugins });
   const subjectPath = new Map(data.subjects.map((subject) => [subject.id, subject.learning_path_id]));
   const pathStats = data.paths.map((path) => {
     const pathTopics = data.topics.filter((topic) => subjectPath.get(topic.subject_id) === path.id);
     return { name: path.name, percent: pathTopics.length ? Math.round(pathTopics.filter((topic) => topic.status === 'completed').length * 100 / pathTopics.length) : 0 };
   });
   makeChart('paths', '#paths-chart', 'bar', { labels: pathStats.map((path) => path.name), datasets: [{ label: 'Progress %', data: pathStats.map((path) => path.percent), backgroundColor: '#86abc3', borderRadius: 4 }] }, { ...chartOptions, indexAxis: 'y', scales: { x: { beginAtZero: true, max: 100, ticks: { color: '#929c91', callback: (value) => `${value}%` }, grid: { color: '#29302a' } }, y: { ticks: { color: '#c4cbc1' }, grid: { display: false } } } });
+}
+
+function renderAnalyticsTopicList(status, topics, subjectsById, pathNames) {
+  const list = document.querySelector(`#${status}-topic-list`);
+  const empty = document.querySelector(`#${status}-topic-empty`);
+  document.querySelector(`#${status}-topic-count`).textContent = String(topics.length);
+  list.replaceChildren();
+  empty.hidden = topics.length > 0;
+  topics.forEach((topic) => {
+    const row = document.createElement('div'); row.className = 'analytics-record';
+    const copy = document.createElement('div'); copy.className = 'analytics-record-copy';
+    const name = document.createElement('strong'); name.textContent = topic.name;
+    const subject = subjectsById.get(topic.subject_id);
+    const context = document.createElement('span');
+    context.textContent = `${subject?.name || 'Subject'} · ${pathNames.get(subject?.learning_path_id) || 'Learning path'}`;
+    copy.append(name, context); row.append(copy); list.append(row);
+  });
+}
+
+function renderAnalyticsSessions(sessions, pathNames) {
+  const list = document.querySelector('#analytics-session-list');
+  const empty = document.querySelector('#analytics-session-empty');
+  list.replaceChildren();
+  empty.hidden = sessions.length > 0;
+  sessions.forEach((session) => {
+    const row = document.createElement('div'); row.className = 'analytics-record';
+    const copy = document.createElement('div'); copy.className = 'analytics-record-copy';
+    const title = document.createElement('strong');
+    title.textContent = pathNames.get(session.learning_path_id) || 'Independent study';
+    const detail = document.createElement('span'); detail.textContent = formatDateTime(session.started_at);
+    const duration = document.createElement('span'); duration.className = 'analytics-record-meta';
+    duration.textContent = formatMinutes(session.duration_minutes || 0);
+    copy.append(title, detail); row.append(copy, duration); list.append(row);
+  });
 }
 
 function makeChart(name, selector, type, chartData, options) {

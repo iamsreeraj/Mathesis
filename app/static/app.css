@@ -67,3 +67,18 @@
 .chart-wrap{position:relative;height:190px}
 .doughnut-wrap{max-width:250px;margin:0 auto}
 @media(max-width:680px){.analytics-stats{grid-template-columns:1fr}.analytics-stats .stat-card{min-height:90px}.analytics-grid{grid-template-columns:1fr}.chart-panel{min-height:235px}}
+.session-started-at{text-align:center;color:#858e84;font-size:10px;margin:-12px 0 20px}
+.analytics-note{font-size:10px;color:#858e84;margin:-5px 0 10px}
+.analytics-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.analytics-list-panel{min-height:160px;padding:17px}
+.analytics-list-panel .panel-heading{align-items:flex-start}
+.analytics-list-panel .panel-heading h3{font:600 13px var(--display);letter-spacing:-.2px;margin:5px 0 0;color:#e0e4dc}
+.analytics-list{display:grid;margin-top:12px}
+.analytics-record{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.analytics-record-copy{display:grid;gap:4px;min-width:0}
+.analytics-record-copy strong{font-size:11px;font-weight:600;overflow-wrap:anywhere}
+.analytics-record-copy span{font-size:10px;line-height:1.45;color:#879087}
+.analytics-record-meta{font-size:10px;color:#a9b69e;white-space:nowrap}
+.analytics-empty{font-size:11px;color:#858e84;margin:14px 0 2px}
+.analytics-sessions-panel{grid-column:1/-1}
+@media(max-width:680px){.analytics-lists{grid-template-columns:1fr}.analytics-sessions-panel{grid-column:auto}}
