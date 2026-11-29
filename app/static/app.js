@@ -18,15 +18,18 @@ if (incomingUrl.searchParams.has('email') || incomingUrl.searchParams.has('passw
 // Supabase's publishable/anon key is intentionally public. Keep secret and service-role keys server-side.
 if (!config.supabaseUrl || !config.supabaseAnonKey) {
   setMessage(authMessage, 'Add your Supabase project URL and publishable key to .env to enable sign-in.', 'error');
+} else if (typeof window.supabase?.createClient !== 'function') {
+  setMessage(authMessage, 'The sign-in service could not load. Refresh the page and try again.', 'error');
 }
-const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-const supabase = config.supabaseUrl && config.supabaseAnonKey ? createClient(config.supabaseUrl, config.supabaseAnonKey, {
+const supabase = config.supabaseUrl && config.supabaseAnonKey && typeof window.supabase?.createClient === 'function'
+  ? window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-}) : null;
+  })
+  : null;
 
 document.querySelector('#login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!supabase) return;
+  if (!supabase) return setMessage(authMessage, 'The sign-in service is unavailable. Refresh the page and try again.', 'error');
   const button = event.currentTarget.querySelector('button[type="submit"]');
   button.disabled = true;
   setMessage(authMessage, 'Signing in…', '');
