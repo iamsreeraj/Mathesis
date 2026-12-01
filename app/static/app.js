@@ -482,6 +482,8 @@ document.querySelector('#sign-out').addEventListener('click', async () => {
 const profileDialog = document.querySelector('#profile-dialog');
 document.querySelector('#edit-profile').addEventListener('click', async () => {
   profileDialog.showModal();
+  document.querySelector('#password-change-form').reset();
+  setMessage(document.querySelector('#password-change-message'), '', '');
   setMessage(document.querySelector('#profile-message'), 'Loading profile…', '');
   try {
     const response = await authenticatedFetch('/api/profile');
@@ -489,7 +491,13 @@ document.querySelector('#edit-profile').addEventListener('click', async () => {
     if (!response.ok) throw new Error(data.error || 'Profile could not be loaded.');
     document.querySelector('#profile-email-input').value = document.querySelector('#profile-email').textContent;
     document.querySelector('#profile-full-name').value = data.profile.full_name || '';
-    document.querySelector('#profile-timezone').value = data.profile.timezone || 'Asia/Kolkata';
+    const timezoneSelect = document.querySelector('#profile-timezone');
+    const timezone = data.profile.timezone || 'Asia/Kolkata';
+    if (![...timezoneSelect.options].some((option) => option.value === timezone)) {
+      const savedTimezone = new Option(timezone, timezone);
+      timezoneSelect.add(savedTimezone, 0);
+    }
+    timezoneSelect.value = timezone;
     setMessage(document.querySelector('#profile-message'), '', '');
   } catch (error) {
     setMessage(document.querySelector('#profile-message'), error.message || 'Profile could not be loaded.', 'error');
@@ -498,6 +506,7 @@ document.querySelector('#edit-profile').addEventListener('click', async () => {
 
 document.querySelector('#close-profile').addEventListener('click', () => profileDialog.close());
 document.querySelector('#cancel-profile').addEventListener('click', () => profileDialog.close());
+profileDialog.addEventListener('close', () => document.querySelector('#password-change-form').reset());
 profileDialog.addEventListener('click', (event) => {
   if (event.target === profileDialog) profileDialog.close();
 });
@@ -522,6 +531,33 @@ document.querySelector('#profile-form').addEventListener('submit', async (event)
     await showDashboard();
   } catch (error) {
     setMessage(message, error.message || 'Profile could not be saved.', 'error');
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.querySelector('#password-change-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = document.querySelector('#change-password');
+  const message = document.querySelector('#password-change-message');
+  const currentPassword = document.querySelector('#current-password').value;
+  const newPassword = document.querySelector('#profile-new-password').value;
+  const confirmPassword = document.querySelector('#profile-confirm-password').value;
+  if (newPassword.length < 8) return setMessage(message, 'Use at least 8 characters for your new password.', 'error');
+  if (newPassword !== confirmPassword) return setMessage(message, 'The new passwords do not match.', 'error');
+  if (newPassword === currentPassword) return setMessage(message, 'Choose a new password that differs from your current one.', 'error');
+  if (!supabase) return setMessage(message, 'The sign-in service is unavailable. Refresh the page and try again.', 'error');
+
+  button.disabled = true;
+  setMessage(message, 'Updating password…', '');
+  try {
+    const { error } = await supabase.auth.updateUser({ password: newPassword, current_password: currentPassword });
+    if (error) throw error;
+    form.reset();
+    setMessage(message, 'Your password has been updated.', 'success');
+  } catch (error) {
+    setMessage(message, 'Password could not be updated. Check your current password and try again.', 'error');
   } finally {
     button.disabled = false;
   }

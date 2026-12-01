@@ -2,6 +2,7 @@ import os
 import re
 from datetime import date, datetime, timezone
 from functools import wraps
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from uuid import UUID
 
 import requests
@@ -458,6 +459,10 @@ def create_app(test_config=None):
             tz = data["timezone"]
             if not isinstance(tz, str) or len(tz) > 80 or not re.fullmatch(r"[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*", tz):
                 return jsonify(error="Enter a valid timezone name."), 400
+            try:
+                ZoneInfo(tz)
+            except (ZoneInfoNotFoundError, ValueError):
+                return jsonify(error="Choose a timezone that is recognized by the app."), 400
             payload["timezone"] = tz
         payload["updated_at"] = datetime.now(timezone.utc).isoformat()
         query = {"id": f"eq.{g.user['id']}"}

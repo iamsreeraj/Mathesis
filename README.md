@@ -10,7 +10,7 @@ Mathesis Hub is a multi-user learning organizer built with Flask, Supabase Auth 
 - Dark, responsive dashboard with live learning path and topic summaries.
 - Learning paths can be listed, created, edited, and deleted from the My Learning panel.
 - Paths can be organized into subjects and topics, with topic status tracking.
-- Profile settings can update the user's display name and timezone.
+- Profile settings can update the user's display name and timezone, and change their password after confirming the current password.
 - Daily journal entries can be linked to learning paths and subjects.
 - Analytics compare ongoing and completed topics, list topic names by status, and show learning path progress with Chart.js.
 - Flask validates every protected request by sending the access token to Supabase Auth's `/auth/v1/user` endpoint.

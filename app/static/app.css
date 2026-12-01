@@ -36,6 +36,10 @@
 .learning-back{height:27px;padding:0 8px;font-size:10px}
 .learning-path-item .path-status{flex:0 0 auto}
 .profile-dialog-card{max-width:540px}
+.profile-security{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.profile-security .learning-dialog-head{padding:0;border:0}
+.profile-security h3{font:700 16px var(--display);margin:6px 0 0}
+.profile-security .path-form{padding-top:2px}
 @media(max-width:520px){.learning-dialog-card{padding:18px}.learning-toolbar{align-items:flex-start;flex-direction:column}.learning-path-item{align-items:flex-start;flex-wrap:wrap}.learning-path-info{flex-basis:calc(100% - 45px)}.learning-path-actions{margin-left:44px}}
 .learning-dialog-card>section>label{display:block;font-size:11px;font-weight:600;color:#d9ddd5;margin:14px 0 7px}
 .dialog-input{width:100%;height:42px;padding:0 12px;border:1px solid #303830;border-radius:7px;background:#1b201c;color:var(--text)}

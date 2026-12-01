@@ -150,10 +150,31 @@
           <form id="profile-form" class="path-form">
             <label for="profile-email-input">Email</label><input id="profile-email-input" type="email" readonly>
             <label for="profile-full-name">Display name</label><input id="profile-full-name" maxlength="100" placeholder="Your name">
-            <label for="profile-timezone">Timezone</label><input id="profile-timezone" maxlength="80" required placeholder="Asia/Kolkata">
+            <label for="profile-timezone">Timezone</label>
+            <select id="profile-timezone" required>
+              <option value="Asia/Kolkata">India (Asia/Kolkata)</option>
+              <option value="UTC">UTC</option>
+              <option value="Asia/Dubai">Dubai (Asia/Dubai)</option>
+              <option value="Asia/Singapore">Singapore (Asia/Singapore)</option>
+              <option value="Europe/London">London (Europe/London)</option>
+              <option value="Europe/Paris">Paris (Europe/Paris)</option>
+              <option value="America/New_York">New York (America/New_York)</option>
+              <option value="America/Los_Angeles">Los Angeles (America/Los_Angeles)</option>
+              <option value="Australia/Sydney">Sydney (Australia/Sydney)</option>
+            </select>
             <p id="profile-message" class="message" role="status" aria-live="polite"></p>
             <div class="path-form-actions"><button type="button" class="secondary-button" id="cancel-profile">Cancel</button><button type="submit" class="primary-button compact-button" id="save-profile">Save changes</button></div>
           </form>
+          <section class="profile-security" aria-labelledby="profile-security-title">
+            <div class="learning-dialog-head"><div><span class="eyebrow">ACCOUNT SECURITY</span><h3 id="profile-security-title">Change password</h3></div></div>
+            <form id="password-change-form" class="path-form">
+              <label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required>
+              <label for="profile-new-password">New password</label><input id="profile-new-password" type="password" autocomplete="new-password" minlength="8" required>
+              <label for="profile-confirm-password">Confirm new password</label><input id="profile-confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+              <p id="password-change-message" class="message" role="status" aria-live="polite"></p>
+              <div class="path-form-actions"><button type="submit" class="primary-button compact-button" id="change-password">Update password</button></div>
+            </form>
+          </section>
         </div>
       </dialog>
       <dialog id="journal-dialog" class="learning-dialog" aria-labelledby="journal-title">
