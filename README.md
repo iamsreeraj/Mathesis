@@ -49,6 +49,10 @@ Never put a Supabase service-role or secret key in `.env` for this app or in bro
 
 Create a Blueprint from this repository using `render.yaml`; it specifies Render's free web-service plan. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Render service environment; Render generates `FLASK_SECRET_KEY`. After the first deploy, add the Render URL to Supabase Auth's site URL and allowed redirect URLs. The browser uses the deployed site's own address for password-reset redirects.
 
+## Install on a phone
+
+Mathesis Hub includes a web app manifest and app icons so it can be added to a phone's home screen. Open the deployed HTTPS site in the browser, then use the browser's **Install app** or **Add to Home Screen** option. On iPhone or iPad, open the site in Safari, tap **Share**, then **Add to Home Screen**. The app needs an internet connection; it does not cache private learning data for offline use.
+
 ## Development plan
 
 1. **Foundation:** Flask factory, environment setup, invitation-only auth entry, protected dashboard API, baseline schema and RLS.

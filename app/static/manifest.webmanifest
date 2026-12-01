@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Mathesis Hub",
+  "short_name": "Mathesis",
+  "description": "Your journey. Your knowledge. Your progress.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101311",
+  "theme_color": "#101311",
+  "icons": [
+    {
+      "src": "/static/icons/mathesis-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/mathesis-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
